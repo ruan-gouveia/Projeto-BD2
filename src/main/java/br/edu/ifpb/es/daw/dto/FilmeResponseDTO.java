@@ -22,6 +22,9 @@ public record FilmeResponseDTO(
     @Serial
     private static final long serialVersionUID = 1L;
 
+    public static final FilmeResponseDTO AUSENTE =
+            new FilmeResponseDTO(null, null, null, null, null, List.of(), null);
+
     public FilmeResponseDTO(Filme f) {
         this(
                 f.getIdConteudo(),

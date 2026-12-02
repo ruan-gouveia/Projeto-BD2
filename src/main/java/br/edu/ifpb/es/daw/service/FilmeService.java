@@ -1,7 +1,9 @@
 package br.edu.ifpb.es.daw.service;
 
+import br.edu.ifpb.es.daw.config.CacheNames;
 import br.edu.ifpb.es.daw.dto.FilmeRequestDTO;
 import br.edu.ifpb.es.daw.dto.FilmeResponseDTO;
+import br.edu.ifpb.es.daw.dto.FilmesPageResponseDTO;
 import br.edu.ifpb.es.daw.entities.Administrador;
 import br.edu.ifpb.es.daw.entities.Filme;
 import br.edu.ifpb.es.daw.entities.Genero;
@@ -10,12 +12,12 @@ import br.edu.ifpb.es.daw.exception.RecursoNaoEncontradoException;
 import br.edu.ifpb.es.daw.repository.AdministradorRepository;
 import br.edu.ifpb.es.daw.repository.FilmeRepository;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import br.edu.ifpb.es.daw.config.CacheNames;
-import org.springframework.cache.annotation.Cacheable;
 
 
 import java.util.List;
@@ -34,19 +36,31 @@ public class FilmeService {
         this.generoService = generoService;
     }
 
-    public Page<FilmeResponseDTO> listarTodos(Pageable pageable) {
-        return filmeRepository.findAll(pageable)
+    @Cacheable(
+            cacheNames = CacheNames.FILMES_LISTA,
+            key = "#pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort",
+            sync = true)
+    @Transactional(readOnly = true)
+    public FilmesPageResponseDTO listarTodos(Pageable pageable) {
+        Page<FilmeResponseDTO> page = filmeRepository.findAll(pageable)
                 .map(FilmeResponseDTO::new);
+        return new FilmesPageResponseDTO(
+                page.getContent(), page.getNumber(), page.getSize(),
+                page.getTotalElements(), page.getTotalPages());
     }
 
-    @Cacheable(cacheNames = CacheNames.FILMES, key = "#id")
+    @Cacheable(cacheNames = CacheNames.FILMES, key = "#id", sync = true)
+    @Transactional(readOnly = true)
     public FilmeResponseDTO buscarPorId(Long id) {
         return filmeRepository.findById(id)
                 .map(FilmeResponseDTO::new)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Filme não encontrado!"));
+                .orElse(FilmeResponseDTO.AUSENTE);
     }
 
-    @CacheEvict(cacheNames = CacheNames.FILMES, key = "#id")
+    @Caching(evict = {
+            @CacheEvict(cacheNames = CacheNames.FILMES, key = "#id"),
+            @CacheEvict(cacheNames = CacheNames.FILMES_LISTA, allEntries = true)
+    })
     @Transactional
     public FilmeResponseDTO atualizar(Long id, FilmeRequestDTO dto) {
         Filme filme = filmeRepository.findById(id)
@@ -74,6 +88,10 @@ public class FilmeService {
         return new FilmeResponseDTO(salvo);
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = CacheNames.FILMES_LISTA, allEntries = true),
+            @CacheEvict(cacheNames = CacheNames.FILMES, key = "#result.idConteudo()")
+    })
     @Transactional
     public FilmeResponseDTO salvar(FilmeRequestDTO dto) {
 
@@ -97,12 +115,14 @@ public class FilmeService {
         return new FilmeResponseDTO(filmeSalvo);
     }
 
-    @CacheEvict(cacheNames = CacheNames.FILMES, key = "#id")
+    @Caching(evict = {
+            @CacheEvict(cacheNames = CacheNames.FILMES, key = "#id"),
+            @CacheEvict(cacheNames = CacheNames.FILMES_LISTA, allEntries = true)
+    })
     @Transactional
     public void deletar(Long id) {
-        if (!filmeRepository.existsById(id)) {
-            throw new RecursoNaoEncontradoException("Filme não encontrado para deleção.");
-        }
-        filmeRepository.deleteById(id);
+        Filme filme = filmeRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Filme não encontrado para deleção."));
+        filmeRepository.delete(filme);
     }
 }
