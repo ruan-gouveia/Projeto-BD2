@@ -1,5 +1,10 @@
 package br.edu.ifpb.es.daw.config;
 
+import br.edu.ifpb.es.daw.dto.FilmeResponseDTO;
+import br.edu.ifpb.es.daw.dto.FilmesPageResponseDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.Cache;
@@ -10,12 +15,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.cache.RedisCacheWriter.TtlFunction;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.serializer.JdkSerializationRedisSerializer;
+import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext.SerializationPair;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Configuration
 @EnableCaching
@@ -23,30 +30,34 @@ public class CacheConfig implements CachingConfigurer {
 
     private static final Logger log = LoggerFactory.getLogger(CacheConfig.class);
 
-    @Bean
-    public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+    private static final ObjectMapper MAPPER = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        RedisCacheConfiguration padrao = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(10))
+    private static TtlFunction comJitter(Duration base, double pct) {
+        long variacao = (long) (base.toMillis() * pct);
+        return (key, value) -> base.plusMillis(
+                ThreadLocalRandom.current().nextLong(-variacao, variacao));
+    }
+
+    private static RedisCacheConfiguration config(Duration ttl, Class<?> tipo) {
+        return RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(comJitter(ttl, 0.10))
                 .disableCachingNullValues()
                 .prefixCacheNameWith("badplay:")
                 .serializeValuesWith(SerializationPair.fromSerializer(
-                        new JdkSerializationRedisSerializer(getClass().getClassLoader())));
+                        new Jackson2JsonRedisSerializer<>(MAPPER, tipo)));
+    }
 
-        Map<String, RedisCacheConfiguration> porCache = Map.of(
-                CacheNames.GENEROS, padrao.entryTtl(Duration.ofHours(1)),
-                CacheNames.PLANOS, padrao.entryTtl(Duration.ofHours(1)),
-                CacheNames.FILMES, padrao.entryTtl(Duration.ofMinutes(15)),
-                CacheNames.SERIES, padrao.entryTtl(Duration.ofMinutes(15)),
-                CacheNames.FILMES_LISTA, padrao.entryTtl(Duration.ofMinutes(5)),
-                CacheNames.SERIES_LISTA, padrao.entryTtl(Duration.ofMinutes(5)),
-                CacheNames.CONTEUDOS, padrao.entryTtl(Duration.ofMinutes(5)),
-                CacheNames.AVALIACOES, padrao.entryTtl(Duration.ofMinutes(2))
-        );
-
+    // Exposto como @Bean (sem @Override) para registrar o RedisCacheManager no contexto;
+    // CachingConfigurer é usado apenas para o errorHandler().
+    @Bean
+    public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         return RedisCacheManager.builder(connectionFactory)
-                .cacheDefaults(padrao)
-                .withInitialCacheConfigurations(porCache)
+                .withInitialCacheConfigurations(Map.of(
+                        CacheNames.FILMES, config(Duration.ofMinutes(15), FilmeResponseDTO.class),
+                        CacheNames.FILMES_LISTA, config(Duration.ofMinutes(5), FilmesPageResponseDTO.class)))
+                .cacheDefaults(config(Duration.ofMinutes(15), FilmeResponseDTO.class))
                 .transactionAware()
                 .build();
     }

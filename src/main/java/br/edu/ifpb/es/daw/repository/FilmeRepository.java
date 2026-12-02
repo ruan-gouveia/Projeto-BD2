@@ -9,6 +9,6 @@ import java.util.List;
 
 @Repository
 public interface FilmeRepository extends JpaRepository<Filme, Long> {
-    @EntityGraph(attributePaths = {"generos"})
+    @EntityGraph(attributePaths = {"genero"})
     List<Filme> findAll();
 }
