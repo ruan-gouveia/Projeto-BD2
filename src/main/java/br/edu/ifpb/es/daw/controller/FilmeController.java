@@ -2,11 +2,12 @@ package br.edu.ifpb.es.daw.controller;
 
 import br.edu.ifpb.es.daw.dto.FilmeRequestDTO;
 import br.edu.ifpb.es.daw.dto.FilmeResponseDTO;
+import br.edu.ifpb.es.daw.dto.FilmesPageResponseDTO;
+import br.edu.ifpb.es.daw.exception.RecursoNaoEncontradoException;
 import br.edu.ifpb.es.daw.service.FilmeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,14 +27,18 @@ public class FilmeController {
 
     @GetMapping
     @Operation(summary = "Listar todos os filmes com paginação")
-    public ResponseEntity<Page<FilmeResponseDTO>> listarTodos(Pageable pageable) {
+    public ResponseEntity<FilmesPageResponseDTO> listarTodos(Pageable pageable) {
         return ResponseEntity.ok(filmeService.listarTodos(pageable));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Buscar um filme pelo ID")
     public ResponseEntity<FilmeResponseDTO> buscarPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(filmeService.buscarPorId(id));
+        FilmeResponseDTO dto = filmeService.buscarPorId(id);
+        if (dto.idConteudo() == null) {
+            throw new RecursoNaoEncontradoException("Filme não encontrado!");
+        }
+        return ResponseEntity.ok(dto);
     }
 
     @PostMapping
