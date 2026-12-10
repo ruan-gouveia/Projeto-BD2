@@ -21,7 +21,7 @@ tags:
   - async
   - historico
   - transacoes
-timestamp: 2026-12-08T14:42:00-03:00
+timestamp: 2026-12-09T21:13:00-03:00
 ---
 
 # ACID, Teorema CAP, PACELC e Histórico Assíncrono
@@ -37,7 +37,7 @@ Fontes: `docs/raw/relatorio-projeto-bd2.md` (seções 2.6.1–2.6.4), `FilmeServ
 ### Atomicidade (A)
 - Escritas multi-tabela ocorrem dentro de métodos anotados com `@Transactional`.
 - Exemplo: `FilmeService.salvar()` grava em `tb_conteudo`, `tb_filme` (herança `JOINED`) e `tb_conteudo_genero` na mesma transação; em falha (ex.: `idAdministrador` inexistente ou erro de banco), o rollback desfaz todas as inserções.
-- **Ressalva verificada no código:** o relatório (seção 2.6.1) cita *"por exemplo, por um idGenero inexistente"* como causa de rollback, mas `GeneroService.buscarEntidadesPorIds()` usa `findAllById()`, que ignora silenciosamente IDs inexistentes em vez de lançar exceção.
+  - **Validação de gêneros:** `GeneroService.buscarEntidadesPorIds()` compara os IDs únicos solicitados com os encontrados. Se faltar algum, lança `IllegalArgumentException` com os IDs ausentes; o handler global responde `400 Bad Request`. Como a validação é chamada dentro de operações `@Transactional` de filmes e séries, a transação é revertida.
 
 ### Consistência (C)
 - **Camada do banco:** constraints geradas pelo Hibernate (`ddl-auto=update`) e aplicadas pelo PostgreSQL: FKs, `NOT NULL` (`tb_conteudo.titulo`, `tb_usuario.email`, etc.) e `UNIQUE` (`tb_usuario.email`, `tb_administrador.email`, `tb_genero.nome`).

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,7 +44,20 @@ public class GeneroService {
     }
 
     public List<Genero> buscarEntidadesPorIds(List<Long> ids) {
-        return generoRepository.findAllById(ids);
+        List<Genero> generos = generoRepository.findAllById(ids);
+        Set<Long> idsEncontrados = generos.stream()
+                .map(Genero::getIdGenero)
+                .collect(Collectors.toSet());
+        List<Long> idsAusentes = ids.stream()
+                .distinct()
+                .filter(id -> !idsEncontrados.contains(id))
+                .toList();
+
+        if (!idsAusentes.isEmpty()) {
+            throw new IllegalArgumentException("Gênero(s) não encontrado(s) para o(s) ID(s): " + idsAusentes);
+        }
+
+        return generos;
     }
 
     @Transactional

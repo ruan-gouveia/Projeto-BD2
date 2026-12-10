@@ -21,12 +21,13 @@ sources:
   - src/main/java/br/edu/ifpb/es/daw/controller/UsuarioController.java
   - src/main/java/br/edu/ifpb/es/daw/dto
   - src/main/java/br/edu/ifpb/es/daw/service
+  - src/main/java/br/edu/ifpb/es/daw/exception/GlobalExceptionHandler.java
 tags:
   - endpoints
   - api-rest
   - swagger
   - dto
-timestamp: 2026-12-08T14:20:00-03:00
+timestamp: 2026-12-09T21:17:02-03:00
 ---
 
 # Catálogo de Endpoints REST
@@ -159,6 +160,8 @@ Fonte: `GeneroController.java`, `GeneroService.java`, `GeneroRequestDTO.java`.
 | `GET` | `/api/generos` | `200 OK` | Lista todos os gêneros. |
 | `POST` | `/api/generos` | `201 Created` / `400` | Cria gênero (`nome` obrigatório e único case-insensitive -> `400` se duplicado). |
 | `PUT` | `/api/generos/{id}` | `200 OK` / `404` | Atualiza nome e descrição do gênero. |
+
+Ao criar ou atualizar filmes e séries, todos os IDs informados em `generosIds` precisam existir. IDs ausentes causam `400 Bad Request` com a lista de IDs não encontrados; a transação da operação é revertida. Fonte: `GeneroService.buscarEntidadesPorIds()`, `FilmeService.java`, `SerieService.java` e `GlobalExceptionHandler.java`.
 
 ---
 

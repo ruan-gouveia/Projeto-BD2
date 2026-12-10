@@ -10,12 +10,19 @@ tags:
   - log
   - historico
   - governanca
-timestamp: 2026-12-08T14:48:00-03:00
+timestamp: 2026-12-09T21:13:00-03:00
 ---
 
 # Log de Atualizações da Wiki
 
 Registro cronológico das operações realizadas sobre `docs/raw/` e `docs/wiki/`. Novas entradas devem ser adicionadas no topo ou ao final de forma consistente (mais recente primeiro abaixo).
+
+---
+
+## [2026-12-09] update | Validação de IDs de gênero em filmes e séries
+
+- `GeneroService.buscarEntidadesPorIds()` agora detecta todos os IDs solicitados que não existem e lança `IllegalArgumentException`; o handler global os converte em `400 Bad Request`.
+- Como a busca ocorre dentro de operações transacionais de criação e atualização de filmes/séries, a exceção reverte a operação. Atualizados `acid-cap.md` e `endpoints.md` para documentar o comportamento.
 
 ---
 
