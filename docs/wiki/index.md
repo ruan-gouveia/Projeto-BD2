@@ -14,7 +14,7 @@ tags:
   - okf
   - llm-wiki
   - badplay
-timestamp: 2026-12-08T14:48:00-03:00
+timestamp: 2026-12-12T09:51:00-03:00
 ---
 
 # Índice da LLM Wiki — BadPlay (Banco de Dados II)
@@ -36,7 +36,7 @@ Base de conhecimento compilada segundo a abordagem **LLM Wiki** (Karpathy) e o p
 - [Object Storage (Cloudflare R2 / S3)](./object-storage.md) (`implementado`) — Armazenamento de capas com Cloudflare R2 + SDK MinIO + CDN verificado nos repositórios externos de DAW III (`badplay-backend` e `badplay-frontend`).
 - [Row Level Security (RLS)](./rls-seguranca.md) (`parcial`) — Atividade realizada à parte no Supabase com 26 políticas RLS e trigger `auth.users` arquivados em `sql/`.
 - [Escalabilidade de Banco de Dados](./escalabilidade.md) (`implementado`) — Atividade de pesquisa concluída com apresentação de 13 slides (*Esgote o Barato*, *Distribua a Leitura*, *Reorganize o Dado*) e mapeamento das técnicas aplicadas no BadPlay.
-- [Modelagem NoSQL (MongoDB)](./mongodb-nosql.md) (`planejado`) — Atividade de modelagem documental em 4 coleções (`usuarios`, `conteudos`, `avaliacoes`, `historico`) feita à parte e descrita no relatório.
+- [Modelagem NoSQL (MongoDB)](./mongodb-nosql.md) (`planejado`) — Proposta documental em quatro coleções, com o diagrama atualizado, campos e estratégias de embedding e referencing descritos no relatório.
 
 ## Governança e Fontes Brutas
 

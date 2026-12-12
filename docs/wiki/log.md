@@ -10,12 +10,34 @@ tags:
   - log
   - historico
   - governanca
-timestamp: 2026-12-09T21:13:00-03:00
+timestamp: 2026-12-12T09:51:00-03:00
 ---
 
 # Log de Atualizações da Wiki
 
 Registro cronológico das operações realizadas sobre `docs/raw/` e `docs/wiki/`. Novas entradas devem ser adicionadas no topo ou ao final de forma consistente (mais recente primeiro abaixo).
+
+---
+
+## [2026-12-12] update | Remoção de referências ao relatório local
+
+- Atualizados o índice e o escopo registrado no log para apontar somente a cópia sanitizada `docs/raw/relatorio-projeto-bd2.md`.
+
+---
+
+## [2026-12-12] update | Sincronização da modelagem MongoDB com relatório e diagrama atualizados
+
+- Comparada a seção 2.2 do relatório atualizado com a página `mongodb-nosql.md` e o novo diagrama `Esquemas/esquema-documentos-mongo.jpeg`.
+- Atualizada a documentação das quatro coleções, campos, tipos, dados embutidos e referências entre documentos; a página agora exibe o diagrama.
+- Registradas as diferenças e lacunas visíveis entre o texto do relatório e a figura, incluindo `conteudos_ids` versus IDs de filmes e os campos de assinatura não exibidos.
+- Mantido `status: planejado`, pois o MongoDB não está integrado nem provisionado neste repositório.
+
+---
+
+## [2026-12-12] update | Substituição da cópia sanitizada do relatório
+
+- Regenerado `docs/raw/relatorio-projeto-bd2.md` a partir do relatório atualizado.
+- Omitido o identificador do projeto Supabase e substituídos os blobs base64 por referências relativas aos diagramas do repositório, incluindo o novo esquema MongoDB.
 
 ---
 
@@ -51,7 +73,7 @@ Registro cronológico das operações realizadas sobre `docs/raw/` e `docs/wiki/
 
 ## [2026-12-08] ingest | Criação inicial da LLM Wiki (OKF)
 
-- **Escopo inspecionado:** `README.md`, `docs/Relatório do Projeto de Banco de Dados II.md`, `pom.xml`, `docker-compose.yml`, `src/main/resources/application*.properties`, `sql/*.sql`, `scripts/*` e todas as 76 classes/interfaces Java em `src/main/java/br/edu/ifpb/es/daw/`.
+- **Escopo inspecionado:** `README.md`, `docs/raw/relatorio-projeto-bd2.md` (cópia sanitizada do relatório), `pom.xml`, `docker-compose.yml`, `src/main/resources/application*.properties`, `sql/*.sql`, `scripts/*` e todas as 76 classes/interfaces Java em `src/main/java/br/edu/ifpb/es/daw/`.
 - **Arquivos criados em `docs/raw/`:** `README.md` e `relatorio-projeto-bd2.md` (cópias sanitizadas sem credenciais/strings de conexão e com referência relativa à figura conceitual).
 - **Arquivos criados em `docs/wiki/`:** `index.md`, `log.md`, `visao-geral.md`, `arquitetura.md`, `modelo-de-dados.md`, `endpoints.md`, `cache-redis.md`, `bloqueio-otimista.md`, `acid-cap.md`, `rls-seguranca.md`, `escalabilidade.md`, `mongodb-nosql.md`, `object-storage.md` e `pendencias.md` — todos em Markdown com YAML frontmatter no padrão OKF (`type`, `title`, `description`, `status`, `resource`, `sources`, `tags`, `timestamp`).
 - **Governança:** criado `AGENTS.md` na raiz do repositório com as regras de manutenção contínua e o comando de revisão (`"revisar wiki"`).
